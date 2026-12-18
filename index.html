@@ -1675,7 +1675,7 @@ Jeśli wybrano FORMAT: MARKDOWN, zwróć czysty Markdown (bez tagów HTML i bez 
             },
             {
                 id: 'tpl_catechist_student',
-                name: 'Opinia katechetyczna — dla ucznia (17 pkt)',
+                name: 'Opinia katechetyczna — dla ucznia (16 pkt)',
                 audience: 'Uczeń / nastolatek w formacji katechetycznej, bierzmowaniu lub wspólnocie',
                 rolePrompt: 'Jesteś mądrym, ciepłym i konkretnym pedagogiem chrześcijańskim oraz ekspertem charakterologii szkoły Heymansa–Wiersmy–Le Senne’a w nurcie pedagogiki dialogu ks. Janusza Tarnowskiego. Piszesz bezpośrednio do ucznia, łącząc rzetelną psychologię charakteru z dojrzałą formacją moralną i duchową — bez moralizowania, bez sztucznego patosu i bez lukru.',
                 styleMode: 'LUDZKI',
@@ -1692,11 +1692,6 @@ Jeśli wybrano FORMAT: MARKDOWN, zwróć czysty Markdown (bez tagów HTML i bez 
                     { moduleId: 'm55_supplementary_dispositions' },
                     { moduleId: 'm56_supplementary_interactions' },
                     { moduleId: 'm07_type_story_youth' },
-                    {
-                        moduleId: 'm04_essence_portrait',
-                        customTitle: 'Poznaj swój charakter',
-                        customInstruction: 'Podaj „Esencję Twojego charakteru w 3 zdaniach” bez powtarzania liczb z wykresu ani odczarowania nazwy z poprzedniej sekcji. Pokaż główne cechy tego typu oraz jego naturalny punkt ciężkości.'
-                    },
                     {
                         moduleId: 'm05_interactions',
                         customTitle: 'Jak funkcjonujesz na co dzień?',
@@ -1905,7 +1900,7 @@ Jeśli wybrano FORMAT: MARKDOWN, zwróć czysty Markdown (bez tagów HTML i bez 
         // =================================================================
         function createFactoryState() {
             return {
-                engineVersion: 28,
+                engineVersion: 29,
                 activeTemplateId: DEFAULT_TEMPLATES[0].id,
                 fixedBlocks: JSON.parse(JSON.stringify(DEFAULT_FIXED_BLOCKS)),
                 modules: JSON.parse(JSON.stringify(DEFAULT_MODULES)),
@@ -2260,6 +2255,16 @@ Jeśli wybrano FORMAT: MARKDOWN, zwróć czysty Markdown (bez tagów HTML i bez 
                             });
 
                             parsed.engineVersion = 28;
+                        }
+                        if (!parsed.engineVersion || parsed.engineVersion < 29) {
+                            const catStuTpl = parsed.templates.find(t => t.id === 'tpl_catechist_student');
+                            if (catStuTpl && Array.isArray(catStuTpl.modules)) {
+                                catStuTpl.modules = catStuTpl.modules.filter(m => m.moduleId !== 'm04_essence_portrait');
+                                if (catStuTpl.name === 'Opinia katechetyczna — dla ucznia (17 pkt)') {
+                                    catStuTpl.name = 'Opinia katechetyczna — dla ucznia (16 pkt)';
+                                }
+                            }
+                            parsed.engineVersion = 29;
                         }
                         // Naprawa ewentualnych wartości undefined zapisanych wcześniej przez pola <select>
                         parsed.templates.forEach(t => {
