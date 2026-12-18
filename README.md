@@ -62,4 +62,4 @@ Tester wspiera ponadto:
 
 - Aplikacja działa wyłącznie po stronie przeglądarki użytkownika.
 - Klucz **OpenRouter API** wpisuje się w panelu Testera; jest on opcjonalnie zapisywany lokalnie w `localStorage` przeglądarki (pod osobnym kluczem), **nigdy nie trafia do repozytorium, stanu aplikacji ani eksportu konfiguracji JSON**.
-- Konfiguracja wzorców, klocków i silnika jest zapisywana lokalnie w przeglądarce z automatyczną migracją wersji (`engineVersion: 29`).
+- Konfiguracja wzorców, klocków i silnika jest zapisywana lokalnie w przeglądarce z automatyczną migracją wersji (`engineVersion: 30`).

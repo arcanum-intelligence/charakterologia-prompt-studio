@@ -1898,9 +1898,11 @@ Jeśli wybrano FORMAT: MARKDOWN, zwróć czysty Markdown (bez tagów HTML i bez 
         // =================================================================
         // 4. STAN APLIKACJI, PERSYSTENCJA I MIGRACJE (localStorage)
         // =================================================================
+        const CURRENT_ENGINE_VERSION = 30;
+
         function createFactoryState() {
             return {
-                engineVersion: 29,
+                engineVersion: CURRENT_ENGINE_VERSION,
                 activeTemplateId: DEFAULT_TEMPLATES[0].id,
                 fixedBlocks: JSON.parse(JSON.stringify(DEFAULT_FIXED_BLOCKS)),
                 modules: JSON.parse(JSON.stringify(DEFAULT_MODULES)),
@@ -1914,358 +1916,45 @@ Jeśli wybrano FORMAT: MARKDOWN, zwróć czysty Markdown (bez tagów HTML i bez 
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.templates) && Array.isArray(parsed.modules) && Array.isArray(parsed.fixedBlocks)) {
-                        if (!parsed.engineVersion) parsed.engineVersion = 1;
+                        // Jednorazowa synchronizacja zapisów starszych niż obecny punkt wyjścia (v30)
+                        if (!parsed.engineVersion || parsed.engineVersion < CURRENT_ENGINE_VERSION) {
+                            const validLengthModes = new Set(['STUDIUM', 'MONOGRAFIA_PLUS', 'MONOGRAFIA', 'PEŁNY', 'ŚREDNI', 'SKRÓCONY']);
 
-                        // Migracja do v10: domyślny format HTML
-                        if (parsed.engineVersion < 10) {
-                            parsed.templates.forEach(t => { t.outputFormat = 'HTML'; });
-                            parsed.engineVersion = 10;
-                        }
-                        // Migracja do v12: Wychowawca i Rodzic (10 pkt)
-                        if (parsed.engineVersion < 12) {
-                            ['tpl_educator', 'tpl_parent'].forEach(tplId => {
-                                const defT = DEFAULT_TEMPLATES.find(d => d.id === tplId);
-                                const idx = parsed.templates.findIndex(t => t.id === tplId);
-                                if (defT && idx !== -1) parsed.templates[idx] = JSON.parse(JSON.stringify(defT));
-                            });
-                            parsed.engineVersion = 12;
-                        }
-                        // Migracja do v14: usunięcie wzorca rozwojowo-katechetycznego jeśli istniał
-                        if (parsed.engineVersion < 14) {
-                            parsed.templates = parsed.templates.filter(t => t.id !== 'tpl_catechist_dev');
-                            parsed.engineVersion = 14;
-                        }
-                        // Migracja do v15: Student z wykresem i kolejnością
-                        if (parsed.engineVersion < 15) {
-                            const defStudent = DEFAULT_TEMPLATES.find(d => d.id === 'tpl_student');
-                            const stuIdx = parsed.templates.findIndex(t => t.id === 'tpl_student');
-                            if (defStudent && stuIdx !== -1) {
-                                parsed.templates[stuIdx] = JSON.parse(JSON.stringify(defStudent));
-                            }
-                            parsed.engineVersion = 15;
-                        }
-                        // Migracja do v16: nowe klocki m53/m54 i Katecheta 13 pkt
-                        if (parsed.engineVersion < 16) {
-                            DEFAULT_MODULES.forEach(defMod => {
-                                if (!parsed.modules.some(m => m.id === defMod.id)) {
-                                    parsed.modules.push(JSON.parse(JSON.stringify(defMod)));
-                                }
-                            });
-                            const defCat = DEFAULT_TEMPLATES.find(d => d.id === 'tpl_catechist');
-                            const catIdx = parsed.templates.findIndex(t => t.id === 'tpl_catechist');
-                            if (defCat && catIdx !== -1) {
-                                parsed.templates[catIdx] = JSON.parse(JSON.stringify(defCat));
-                            }
-                            parsed.engineVersion = 16;
-                        }
-                        // Migracja do v17: Student z „Co to jest charakter?” na początku (17 pkt)
-                        if (parsed.engineVersion < 17) {
-                            const defStudent = DEFAULT_TEMPLATES.find(d => d.id === 'tpl_student');
-                            const stuIdx = parsed.templates.findIndex(t => t.id === 'tpl_student');
-                            if (defStudent && stuIdx !== -1) {
-                                parsed.templates[stuIdx] = JSON.parse(JSON.stringify(defStudent));
-                            }
-                            parsed.engineVersion = 17;
-                        }
-                        // Migracja do v18: aktualizacja instrukcji m06_boundaries (dynamika przejścia 2→1 i 1→2)
-                        if (parsed.engineVersion < 18) {
-                            const defM06 = DEFAULT_MODULES.find(m => m.id === 'm06_boundaries');
-                            const idxM06 = parsed.modules.findIndex(m => m.id === 'm06_boundaries');
-                            if (defM06 && idxM06 !== -1) {
-                                parsed.modules[idxM06] = JSON.parse(JSON.stringify(defM06));
-                            }
-                            parsed.engineVersion = 18;
-                        }
-                        // Migracja do v19: jawne podawanie nazwy powstającego typu sąsiedniego w m06_boundaries
-                        if (parsed.engineVersion < 19) {
-                            const defM06 = DEFAULT_MODULES.find(m => m.id === 'm06_boundaries');
-                            const idxM06 = parsed.modules.findIndex(m => m.id === 'm06_boundaries');
-                            if (defM06 && idxM06 !== -1) {
-                                parsed.modules[idxM06] = JSON.parse(JSON.stringify(defM06));
-                            }
-                            parsed.engineVersion = 19;
-                        }
-                        // Migracja do v20: przeniesienie m06_boundaries bezpośrednio pod wykres m03_chart_scores
-                        if (parsed.engineVersion < 20) {
-                            parsed.templates.forEach(t => {
-                                if (!Array.isArray(t.modules)) return;
-                                const chartIdx = t.modules.findIndex(m => m.moduleId === 'm03_chart_scores');
-                                const boundIdx = t.modules.findIndex(m => m.moduleId === 'm06_boundaries');
-                                if (chartIdx !== -1 && boundIdx !== -1 && boundIdx !== chartIdx + 1) {
-                                    const [boundItem] = t.modules.splice(boundIdx, 1);
-                                    const newChartIdx = t.modules.findIndex(m => m.moduleId === 'm03_chart_scores');
-                                    t.modules.splice(newChartIdx + 1, 0, boundItem);
-                                }
-                                if (t.id === 'tpl_student' && typeof t.extraRules === 'string') {
-                                    t.extraRules = t.extraRules.replace('w Sekcji 4 skup się', 'w Sekcji 5 skup się');
-                                }
-                            });
-                            parsed.engineVersion = 20;
-                        }
-                        // Migracja do v21: przełączenie silnika i wykresu na normy stenowe H. Jarosiewicza (E:52, A:59, S/P:59)
-                        if (parsed.engineVersion < 21) {
-                            ['fixed_m1_engine', 'fixed_m4_format'].forEach(fbId => {
-                                const defFb = DEFAULT_FIXED_BLOCKS.find(b => b.id === fbId);
-                                const idx = parsed.fixedBlocks.findIndex(b => b.id === fbId);
-                                if (defFb && idx !== -1) parsed.fixedBlocks[idx] = JSON.parse(JSON.stringify(defFb));
-                            });
-                            ['m03_chart_scores', 'm06_boundaries'].forEach(modId => {
-                                const defMod = DEFAULT_MODULES.find(m => m.id === modId);
-                                const idx = parsed.modules.findIndex(m => m.id === modId);
-                                if (defMod && idx !== -1) parsed.modules[idx] = JSON.parse(JSON.stringify(defMod));
-                            });
-                            parsed.templates.forEach(t => {
-                                if (!Array.isArray(t.modules)) return;
-                                t.modules.forEach(item => {
-                                    if (typeof item.customInstruction === 'string') {
-                                        item.customInstruction = item.customInstruction
-                                            .replace(/progami 55, 56, 57/g, 'strefą średnią stenów 5–6 oraz progami 52, 59, 59, podając przy każdym wymiarze wynik punktowy, Sten (1–10), poziom nasilenia i widoczność cech w zachowaniu')
-                                            .replace(/<= 4 pkt od progu/g, 'strefa średnia stenów 5–6, kody 1 lub 2');
-                                    }
-                                });
-                            });
-                            parsed.engineVersion = 21;
-                        }
-                        // Migracja do v22: przywrócenie pełnych sekcji 5 i 6 w fixed_m1_engine przy zachowaniu norm stenowych
-                        if (parsed.engineVersion < 22) {
-                            const defFb1 = DEFAULT_FIXED_BLOCKS.find(b => b.id === 'fixed_m1_engine');
-                            const idx1 = parsed.fixedBlocks.findIndex(b => b.id === 'fixed_m1_engine');
-                            if (defFb1 && idx1 !== -1) parsed.fixedBlocks[idx1] = JSON.parse(JSON.stringify(defFb1));
-                            parsed.engineVersion = 22;
-                        }
-                        // Migracja do v23: 5 poprawek wykresu HTML w fixed_m4_format (nazwy biegunów, z-index strefy średniej, legenda, etykiety, kolory)
-                        if (parsed.engineVersion < 23) {
-                            const defFb4 = DEFAULT_FIXED_BLOCKS.find(b => b.id === 'fixed_m4_format');
-                            const idx4 = parsed.fixedBlocks.findIndex(b => b.id === 'fixed_m4_format');
-                            if (defFb4 && idx4 !== -1) parsed.fixedBlocks[idx4] = JSON.parse(JSON.stringify(defFb4));
-                            parsed.engineVersion = 23;
-                        }
-                        // Migracja do v24: zaktualizowane nazwy 8 typów wg J. Tarnowskiego (Ekspresyjny, Statyczny, Zmysłowy, Uczuciowy, Aktywny...) + ulepszenie m46, m47, m48
-                        if (parsed.engineVersion < 24) {
-                            ['fixed_m1_engine', 'fixed_m2_encyclopedia', 'fixed_m3_guardrails'].forEach(fbId => {
-                                const defFb = DEFAULT_FIXED_BLOCKS.find(b => b.id === fbId);
-                                const idx = parsed.fixedBlocks.findIndex(b => b.id === fbId);
-                                if (defFb && idx !== -1) parsed.fixedBlocks[idx] = JSON.parse(JSON.stringify(defFb));
-                            });
-                            ['m06_boundaries', 'm46_moral_maturity', 'm47_faith_growth', 'm48_character_to_love'].forEach(modId => {
-                                const defMod = DEFAULT_MODULES.find(m => m.id === modId);
-                                const idx = parsed.modules.findIndex(m => m.id === modId);
-                                if (defMod && idx !== -1) parsed.modules[idx] = JSON.parse(JSON.stringify(defMod));
-                            });
-                            parsed.engineVersion = 24;
-                        }
-                        // Migracja do v25: usunięcie duplikatów m47/m48 z biblioteki oraz dodanie m06_boundaries pod wykresem w Dorosły / Kariera
-                        if (parsed.engineVersion < 25) {
-                            const seenModIds = new Set();
-                            parsed.modules = parsed.modules.filter(m => {
-                                if (seenModIds.has(m.id)) return false;
-                                seenModIds.add(m.id);
-                                return true;
-                            });
-                            const adultTpl = parsed.templates.find(t => t.id === 'tpl_adult_career');
-                            if (adultTpl && Array.isArray(adultTpl.modules)) {
-                                const hasBound = adultTpl.modules.some(m => m.moduleId === 'm06_boundaries');
-                                if (!hasBound) {
-                                    const chartIdx = adultTpl.modules.findIndex(m => m.moduleId === 'm03_chart_scores');
-                                    const insertAt = chartIdx !== -1 ? chartIdx + 1 : 2;
-                                    adultTpl.modules.splice(insertAt, 0, { moduleId: 'm06_boundaries' });
-                                }
-                                if (adultTpl.name === 'Dorosły / Kariera i Lider (12 pkt)') {
-                                    adultTpl.name = 'Dorosły / Kariera i Lider (13 pkt)';
-                                }
-                            }
-                            parsed.engineVersion = 25;
-                        }
-                        // Migracja do v26: dodanie m07_type_story_youth do Studenta (18 pkt) oraz Opinii katechetycznej dla ucznia (17 pkt)
-                        if (parsed.engineVersion < 26) {
-                            const stuTpl = parsed.templates.find(t => t.id === 'tpl_student');
-                            if (stuTpl && Array.isArray(stuTpl.modules) && !stuTpl.modules.some(m => m.moduleId === 'm07_type_story_youth')) {
-                                const essIdx = stuTpl.modules.findIndex(m => m.moduleId === 'm04_essence_portrait');
-                                const insertAt = essIdx !== -1 ? essIdx + 1 : 5;
-                                stuTpl.modules.splice(insertAt, 0, {
-                                    moduleId: 'm07_type_story_youth',
-                                    customInstruction: 'Odczaruj nazwę typu i opisz go w realiach studenta / młodego dorosłego w 3 żywych blokach: (a) jak przeżywasz emocje i stres (z wykorzystaniem interakcji par), (b) jak działasz na co dzień i co Cię napędza w nauce, pracy i projektach (z prawem praktycznym o zwykłym wtorkowym popołudniu), (c) jak funkcjonujesz na uczelni, w pierwszej pracy, wśród znajomych i w zespołach projektowych (w tym najlepszy duet). Uwzględnij ewentualne rysy graniczne (przy czystym nie przypisuj sąsiadów).'
-                                });
-                                if (stuTpl.name === 'Student / Młody Dorosły (17 pkt)') {
-                                    stuTpl.name = 'Student / Młody Dorosły (18 pkt)';
-                                }
-                            }
-                            const catStuTpl = parsed.templates.find(t => t.id === 'tpl_catechist_student');
-                            if (catStuTpl && Array.isArray(catStuTpl.modules) && !catStuTpl.modules.some(m => m.moduleId === 'm07_type_story_youth')) {
-                                const chartIdx = catStuTpl.modules.findIndex(m => m.moduleId === 'm03_chart_scores');
-                                const insertAt = chartIdx !== -1 ? chartIdx + 1 : 3;
-                                catStuTpl.modules.splice(insertAt, 0, { moduleId: 'm07_type_story_youth' });
-                                if (catStuTpl.name === 'Opinia katechetyczna — dla ucznia (16 pkt)') {
-                                    catStuTpl.name = 'Opinia katechetyczna — dla ucznia (17 pkt)';
-                                }
-                                if (typeof catStuTpl.extraRules === 'string') {
-                                    catStuTpl.extraRules = catStuTpl.extraRules.replace('Sekcji 14 (3 kierunki formacyjne) od Sekcji 15', 'Sekcji 15 (3 kierunki formacyjne) od Sekcji 16');
-                                }
-                            }
-                            parsed.engineVersion = 26;
-                        }
-                        if (!parsed.engineVersion || parsed.engineVersion < 27) {
-                            // 1. Odświeżenie zaktualizowanych bloków stałych z zachowaniem stanu enabled
-                            ['fixed_m1_engine', 'fixed_m3_guardrails', 'fixed_m4_format'].forEach(fid => {
-                                const defB = DEFAULT_FIXED_BLOCKS.find(b => b.id === fid);
-                                if (!defB) return;
-                                const idx = parsed.fixedBlocks.findIndex(b => b.id === fid);
-                                if (idx !== -1) {
-                                    const prevEnabled = parsed.fixedBlocks[idx].enabled;
-                                    parsed.fixedBlocks[idx] = JSON.parse(JSON.stringify(defB));
-                                    if (typeof prevEnabled === 'boolean') parsed.fixedBlocks[idx].enabled = prevEnabled;
-                                } else {
-                                    parsed.fixedBlocks.push(JSON.parse(JSON.stringify(defB)));
-                                }
+                            // 1. Bloki stałe z zachowaniem stanu przełącznika enabled
+                            parsed.fixedBlocks = DEFAULT_FIXED_BLOCKS.map(defB => {
+                                const prev = parsed.fixedBlocks.find(b => b && b.id === defB.id);
+                                const next = JSON.parse(JSON.stringify(defB));
+                                if (prev && typeof prev.enabled === 'boolean') next.enabled = prev.enabled;
+                                return next;
                             });
 
-                            // 2. Dodanie modułu m55 po m06_boundaries i odświeżenie 15 zaktualizowanych modułów
-                            const defM55 = DEFAULT_MODULES.find(m => m.id === 'm55_supplementary_dispositions');
-                            if (defM55 && !parsed.modules.some(m => m.id === 'm55_supplementary_dispositions')) {
-                                const m06Idx = parsed.modules.findIndex(m => m.id === 'm06_boundaries');
-                                if (m06Idx !== -1) parsed.modules.splice(m06Idx + 1, 0, JSON.parse(JSON.stringify(defM55)));
-                                else parsed.modules.push(JSON.parse(JSON.stringify(defM55)));
-                            }
-                            const updatedModuleIds = [
-                                'm05_interactions', 'm08_lever', 'm10_emotion_stress', 'm43_natural_talents',
-                                'm45_character_traps', 'm16_learning_youth', 'm18_cognitive_style', 'm21_career_values_env',
-                                'm22_team_leadership_auth', 'm23_leadership_style', 'm25_entrepreneurship', 'm28_relations_script',
-                                'm30_couple_dynamics', 'm31_boundaries_assertive', 'm32_conflict_deescalation'
+                            // 2. Klocki domyślne + zachowanie własnych klocków użytkownika
+                            const defaultModIds = new Set(DEFAULT_MODULES.map(m => m.id));
+                            const customModules = parsed.modules.filter(m => m && m.id && !defaultModIds.has(m.id));
+                            parsed.modules = [
+                                ...JSON.parse(JSON.stringify(DEFAULT_MODULES)),
+                                ...customModules
                             ];
-                            updatedModuleIds.forEach(modId => {
-                                const defM = DEFAULT_MODULES.find(m => m.id === modId);
-                                if (!defM) return;
-                                const idx = parsed.modules.findIndex(m => m.id === modId);
-                                if (idx !== -1) parsed.modules[idx] = JSON.parse(JSON.stringify(defM));
-                            });
 
-                            // 3. Aktualizacja wyłącznie 7 wbudowanych szablonów (własne szablony użytkownika bez zmian)
-                            const builtInTplIds = [
-                                'tpl_youth', 'tpl_student', 'tpl_catechist', 'tpl_catechist_student',
-                                'tpl_educator', 'tpl_parent', 'tpl_adult_career'
-                            ];
-                            parsed.templates.forEach(t => {
-                                if (!builtInTplIds.includes(t.id)) return;
-                                const defT = DEFAULT_TEMPLATES.find(d => d.id === t.id);
-                                if (!defT) return;
-                                if (!Array.isArray(t.modules)) t.modules = [];
-
-                                if (!t.modules.some(m => m.moduleId === 'm55_supplementary_dispositions')) {
-                                    const defSuppItem = defT.modules.find(m => m.moduleId === 'm55_supplementary_dispositions');
-                                    if (defSuppItem) {
-                                        const clonedSupp = JSON.parse(JSON.stringify(defSuppItem));
-                                        const idxM06 = t.modules.findIndex(m => m.moduleId === 'm06_boundaries');
-                                        const idxM03 = t.modules.findIndex(m => m.moduleId === 'm03_chart_scores');
-                                        if (idxM06 !== -1) t.modules.splice(idxM06 + 1, 0, clonedSupp);
-                                        else if (idxM03 !== -1) t.modules.splice(idxM03 + 1, 0, clonedSupp);
-                                        else t.modules.push(clonedSupp);
-                                    }
+                            // 3. 7 wbudowanych wzorców (z zachowaniem wybranego lengthMode) + wszystkie własne wzorce
+                            const defaultTplIds = new Set(DEFAULT_TEMPLATES.map(t => t.id));
+                            const builtInTemplates = DEFAULT_TEMPLATES.map(defT => {
+                                const prev = parsed.templates.find(t => t && t.id === defT.id);
+                                const next = JSON.parse(JSON.stringify(defT));
+                                if (prev && validLengthModes.has(prev.lengthMode)) {
+                                    next.lengthMode = prev.lengthMode;
                                 }
-
-                                t.extraRules = defT.extraRules;
-
-                                ['m05_interactions', 'm16_learning_youth', 'm28_relations_script', 'm33_pedagogy_tarnowski'].forEach(modId => {
-                                    const defItem = defT.modules.find(m => m.moduleId === modId);
-                                    const curItem = t.modules.find(m => m.moduleId === modId);
-                                    if (defItem && curItem) {
-                                        if (defItem.customTitle !== undefined) curItem.customTitle = defItem.customTitle;
-                                        else delete curItem.customTitle;
-                                        if (defItem.customInstruction !== undefined) curItem.customInstruction = defItem.customInstruction;
-                                        else delete curItem.customInstruction;
-                                    }
-                                });
+                                return next;
                             });
+                            const customTemplates = parsed.templates.filter(t => t && t.id && !defaultTplIds.has(t.id));
+                            parsed.templates = [...builtInTemplates, ...customTemplates];
 
-                            parsed.engineVersion = 27;
-                        }
-                        if (!parsed.engineVersion || parsed.engineVersion < 28) {
-                            // 1. Odświeżenie fixed_m1_engine i fixed_m4_format z zachowaniem flagi enabled
-                            ['fixed_m1_engine', 'fixed_m4_format'].forEach(fid => {
-                                const defB = DEFAULT_FIXED_BLOCKS.find(b => b.id === fid);
-                                if (!defB) return;
-                                const idx = parsed.fixedBlocks.findIndex(b => b.id === fid);
-                                if (idx !== -1) {
-                                    const prevEnabled = parsed.fixedBlocks[idx].enabled;
-                                    parsed.fixedBlocks[idx] = JSON.parse(JSON.stringify(defB));
-                                    if (typeof prevEnabled === 'boolean') parsed.fixedBlocks[idx].enabled = prevEnabled;
-                                } else {
-                                    parsed.fixedBlocks.push(JSON.parse(JSON.stringify(defB)));
-                                }
-                            });
-
-                            // 2. Odświeżenie m55 i 19 modułów tematycznych oraz dodanie m56 po m55 (lub m06)
-                            const refreshIdsV28 = [
-                                'm55_supplementary_dispositions',
-                                'm05_interactions', 'm07_type_story_youth', 'm08_lever', 'm09_energy_resistance',
-                                'm10_emotion_stress', 'm14_plan_30_60_90', 'm15_work_on_self_3pts', 'm43_natural_talents',
-                                'm45_character_traps', 'm16_learning_youth', 'm18_cognitive_style', 'm21_career_values_env',
-                                'm22_team_leadership_auth', 'm23_leadership_style', 'm25_entrepreneurship', 'm28_relations_script',
-                                'm30_couple_dynamics', 'm31_boundaries_assertive', 'm32_conflict_deescalation'
-                            ];
-                            refreshIdsV28.forEach(modId => {
-                                const defM = DEFAULT_MODULES.find(m => m.id === modId);
-                                if (!defM) return;
-                                const idx = parsed.modules.findIndex(m => m.id === modId);
-                                if (idx !== -1) parsed.modules[idx] = JSON.parse(JSON.stringify(defM));
-                            });
-                            const defM56 = DEFAULT_MODULES.find(m => m.id === 'm56_supplementary_interactions');
-                            if (defM56 && !parsed.modules.some(m => m.id === 'm56_supplementary_interactions')) {
-                                const m55Idx = parsed.modules.findIndex(m => m.id === 'm55_supplementary_dispositions');
-                                const m06Idx = parsed.modules.findIndex(m => m.id === 'm06_boundaries');
-                                if (m55Idx !== -1) parsed.modules.splice(m55Idx + 1, 0, JSON.parse(JSON.stringify(defM56)));
-                                else if (m06Idx !== -1) parsed.modules.splice(m06Idx + 1, 0, JSON.parse(JSON.stringify(defM56)));
-                                else parsed.modules.push(JSON.parse(JSON.stringify(defM56)));
+                            if (!parsed.activeTemplateId || !parsed.templates.some(t => t.id === parsed.activeTemplateId)) {
+                                parsed.activeTemplateId = parsed.templates[0]?.id || DEFAULT_TEMPLATES[0].id;
                             }
-
-                            // 3. Aktualizacja wyłącznie 7 wbudowanych szablonów (własne szablony i lengthMode bez zmian)
-                            const builtInTplIdsV28 = [
-                                'tpl_youth', 'tpl_student', 'tpl_catechist', 'tpl_catechist_student',
-                                'tpl_educator', 'tpl_parent', 'tpl_adult_career'
-                            ];
-                            parsed.templates.forEach(t => {
-                                if (!builtInTplIdsV28.includes(t.id)) return;
-                                const defT = DEFAULT_TEMPLATES.find(d => d.id === t.id);
-                                if (!defT) return;
-                                if (!Array.isArray(t.modules)) t.modules = [];
-
-                                t.extraRules = defT.extraRules;
-
-                                const defM55Item = defT.modules.find(m => m.moduleId === 'm55_supplementary_dispositions');
-                                const curM55Item = t.modules.find(m => m.moduleId === 'm55_supplementary_dispositions');
-                                if (defM55Item && curM55Item) {
-                                    if (defM55Item.customTitle !== undefined) curM55Item.customTitle = defM55Item.customTitle;
-                                    else delete curM55Item.customTitle;
-                                    if (defM55Item.customInstruction !== undefined) curM55Item.customInstruction = defM55Item.customInstruction;
-                                    else delete curM55Item.customInstruction;
-                                }
-
-                                if (!t.modules.some(m => m.moduleId === 'm56_supplementary_interactions')) {
-                                    const defM56Item = defT.modules.find(m => m.moduleId === 'm56_supplementary_interactions');
-                                    if (defM56Item) {
-                                        const clonedM56 = JSON.parse(JSON.stringify(defM56Item));
-                                        const idxM55 = t.modules.findIndex(m => m.moduleId === 'm55_supplementary_dispositions');
-                                        const idxM06 = t.modules.findIndex(m => m.moduleId === 'm06_boundaries');
-                                        const idxM03 = t.modules.findIndex(m => m.moduleId === 'm03_chart_scores');
-                                        if (idxM55 !== -1) t.modules.splice(idxM55 + 1, 0, clonedM56);
-                                        else if (idxM06 !== -1) t.modules.splice(idxM06 + 1, 0, clonedM56);
-                                        else if (idxM03 !== -1) t.modules.splice(idxM03 + 1, 0, clonedM56);
-                                        else t.modules.push(clonedM56);
-                                    }
-                                }
-                            });
-
-                            parsed.engineVersion = 28;
+                            parsed.engineVersion = CURRENT_ENGINE_VERSION;
                         }
-                        if (!parsed.engineVersion || parsed.engineVersion < 29) {
-                            const catStuTpl = parsed.templates.find(t => t.id === 'tpl_catechist_student');
-                            if (catStuTpl && Array.isArray(catStuTpl.modules)) {
-                                catStuTpl.modules = catStuTpl.modules.filter(m => m.moduleId !== 'm04_essence_portrait');
-                                if (catStuTpl.name === 'Opinia katechetyczna — dla ucznia (17 pkt)') {
-                                    catStuTpl.name = 'Opinia katechetyczna — dla ucznia (16 pkt)';
-                                }
-                            }
-                            parsed.engineVersion = 29;
-                        }
+
                         // Naprawa ewentualnych wartości undefined zapisanych wcześniej przez pola <select>
                         parsed.templates.forEach(t => {
                             const defT = DEFAULT_TEMPLATES.find(d => d.id === t.id);
