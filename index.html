@@ -311,7 +311,11 @@
                         <span>~<strong id="statTokens" class="text-indigo-700">0</strong> tokenów</span>
                     </div>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition select-none">
+                        <input id="togglePreviewUseTesterData" type="checkbox" checked class="w-3.5 h-3.5 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+                        <span>Podstaw dane badanego z Testera</span>
+                    </label>
                     <button id="btnCopyPrompt" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm flex items-center gap-1.5 transition cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
                         Kopiuj prompt
@@ -584,8 +588,18 @@
                 <!-- Kontekst osoby -->
                 <div class="grid grid-cols-2 gap-2">
                     <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Imię / inicjały (opcjonalne)</label>
+                        <input id="testSubjectName" type="text" placeholder="Np. Anna (opcjonalne)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Data opracowania (opcjonalna)</label>
+                        <input id="testReportDate" type="text" placeholder="Np. 21.12.2026 (opcjonalna)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">Wiek / etap</label>
-                        <input id="testAgeStage" type="text" value="16 lat, 2 klasa LO" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input id="testAgeStage" type="text" value="34 lata, aktywny zawodowo" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">Forma zwracania się</label>
@@ -599,7 +613,7 @@
 
                 <div>
                     <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cel / pytanie osoby (opcjonalne)</label>
-                    <input id="testContextInput" type="text" placeholder="Np. nie wiem jakie rozszerzenia wybrać do matury..." class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <input id="testContextInput" type="text" placeholder="Np. rozważam zmianę roli zawodowej / chcę lepiej zarządzać energią..." class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
 
                 <!-- Opcjonalny zewnętrzny wsad do wyczyszczenia -->
@@ -1513,9 +1527,164 @@ Jeśli wybrano FORMAT: MARKDOWN, zwróć czysty Markdown (bez tagów HTML i bez 
         ];
 
         // =================================================================
-        // 3. BAZA 8 DOMYŚLNYCH WZORCÓW RAPORTÓW (FORMAT: HTML)
+        // 3. BAZA 9 DOMYŚLNYCH WZORCÓW RAPORTÓW (FORMAT: HTML)
         // =================================================================
         const DEFAULT_TEMPLATES = [
+            {
+                id: 'tpl_adult_default',
+                name: 'Dorosły — Raport indywidualny (16 pkt)',
+                audience: 'Osoba dorosła szukająca pogłębionego samopoznania oraz praktycznych wskazówek do pracy, decyzji, relacji i rozwoju osobistego',
+                rolePrompt: 'Jesteś dojrzałym psychologiem-charakterologiem i doradcą rozwojowym dorosłych, pracującym w tradycji szkoły Heymansa–Wiersmy–Le Senne’a (w ujęciu Gastona Bergera i pedagogiki dialogu ks. Janusza Tarnowskiego). Piszesz bezpośrednio do dorosłego odbiorcy — z szacunkiem, partnersko, głęboko i życiowo, łącząc precyzję psychologiczną z realiami codziennej pracy, decyzji, bliskich relacji i higieny energii, bez taniego coachingu, moralizowania ani klinicznych etykiet.',
+                styleMode: 'LUDZKI',
+                lengthMode: 'PEŁNY',
+                outputFormat: 'HTML',
+                perspective: 'Świecka i rozwojowa',
+                addressForm: '2. os. „Ty”',
+                extraRules: 'Ton dojrzały, ciepły, partnerski i konkretny — zero infantylizacji i zero korpo-frazesów. W STYL: LUDZKI liczby, steny, progi i kod 000–333 podaj wyłącznie w Sekcji 3 (przy wykresie wymiarów bazowych) oraz w sekcji wykresu dyspozycji uzupełniających (jeśli podano je na wejściu). Dbaj o wyraźny rozdział między sekcją talentów, tabelą cieni 5×4 a planem 30–60–90 dni, aby nie powtarzać tych samych przykładów. To jest egzemplarz bezpośrednio dla osoby badanej — nie umieszczaj w nim technicznych instrukcji dla doradcy.',
+                rules: { deepExamples: true, noLatex: true, noRepeat: true, recordedVoice: true, demystify: true },
+                modules: [
+                    { moduleId: 'm01_intro_character' },
+                    { moduleId: 'm02_dimensions_intro' },
+                    { moduleId: 'm03_chart_scores' },
+                    { moduleId: 'm06_boundaries' },
+                    {
+                        moduleId: 'm55_supplementary_dispositions',
+                        customInstruction: 'WARUNEK AKTYWACJI (KRYTYCZNY): Generuj tę sekcję WYŁĄCZNIE wtedy, gdy w Danych Wejściowych podano co najmniej jedną z dyspozycji uzupełniających (M/V, Av/nAv, Is/nIs, T/nT, IP/nIP — lub dawne PI/nPI); jeśli nie podano żadnej, CAŁKOWICIE POMIŃ tę sekcję (bez wzmianek o jej braku) i zachowaj ciągłą numerację dalszych sekcji. Gdy podano wybrane skale: (1) jeśli podano wyniki punktowe (10–90), przedstaw czytelny wykres paskowy z progiem 51 i pasmem 47–54 (także dla L/nL, jeśli podano je punktowo; BEZ stenów 1–10 i z nazwą bieguna po właściwej stronie 51); przy samych symbolach pomiń wykres i nie wymyślaj liczb. (2) Dla KAŻDEJ podanej skali z osobna utwórz osobny, rozbudowany podrozdział (<h3> w HTML / ### w Markdown — nigdy nie łącz kilku skal w jeden akapit!). W każdym podrozdziale opisz partnerskim, dorosłym językiem („Ty”): (a) sens wyniku i siłę wychylenia od progu 51, (b) żywą mikro-scenę z pracy, decyzji, domu lub bliskiej relacji, (c) naturalny dar tej cechy oraz ryzyko przegięcia „w nadmiarze” (lub ślepą plamkę niższego bieguna). Naturalnie odczaruj „zachłanność” (Av/nAv) jako neutralną moralnie, ściśle odróżnij tkliwość (T/nT) od własnej emocjonalności (E) oraz wyraźnie podkreśl przy nIP, że nigdy nie oznacza niższej inteligencji.'
+                    },
+                    {
+                        moduleId: 'm56_supplementary_interactions',
+                        customTitle: 'Jak Twoje dyspozycje uzupełniające modyfikują Twój typ?',
+                        customInstruction: 'WARUNEK AKTYWACJI (KRYTYCZNY): Generuj tę sekcję WYŁĄCZNIE wtedy, gdy w Danych Wejściowych podano co najmniej jedną z dyspozycji uzupełniających (M/V, Av/nAv, Is/nIs, T/nT, IP/nIP — lub dawne PI/nPI); jeśli nie podano żadnej, CAŁKOWICIE POMIŃ tę sekcję (bez pustej karty i bez wzmianki o braku danych) i zachowaj ciągłą numerację dalszych sekcji. Gdy podano wybrane skale, napisz dojrzałą analizę („Ty”) w 3 wyraźnych częściach: (1) czym różnisz się od „książkowego” przedstawiciela swojego typu E·A·S (które skłonności są wzmacniane, a które łagodzone przez podane skale), (2) główne sploty i wewnętrzne napięcia między podanymi dyspozycjami a wymiarami bazowymi na konkretnych scenach z życia dorosłego (wyłącznie dla podanych skal, bez wspominania o niepodanych), (3) konkretną strategię wewnętrznej integracji, aby te wektory współpracowały zamiast ciągnąć Cię w sprzeczne strony.'
+                    },
+                    {
+                        moduleId: 'm04_essence_portrait',
+                        customTitle: 'Syntetyczny portret Twojego charakteru',
+                        customInstruction: 'Otwórz sekcję „Esencją Twojego charakteru w 3 zdaniach” — bez nazwisk teoretyków, bez szkolnych definicji i bez powtarzania liczb, stenów ani kodu 000–333 (te są już na wykresie w Sekcji 3). Odczaruj nazwę typu, pokaż jego główną siłę oraz codzienny paradoks w dojrzałym, ludzkim języku (nie powtarzaj myśli „nagranego głosu” z Sekcji 1).'
+                    },
+                    { moduleId: 'm05_interactions' },
+                    { moduleId: 'm43_natural_talents' },
+                    { moduleId: 'm18_cognitive_style' },
+                    { moduleId: 'm09_energy_resistance' },
+                    {
+                        moduleId: 'm10_emotion_stress',
+                        customTitle: 'Regulacja emocji, stres i profilaktyka przeciążenia',
+                        customInstruction: 'Opisz cykl Twojej reakcji na stres, presję czasu, porażkę i krytykę (narastanie napięcia, ekspresja vs kumulacja w ciszy, czas wygasania) oraz specyficzną ścieżkę przeciążenia lub wypalenia właściwą dla tego profilu. Jeśli w Danych Wejściowych podano T/nT lub M/V (lub inne istotne dyspozycje uzupełniające), poświęć im osobny, wyraźny akapit pokazujący różnicę między własną emocjonalnością (E) a współodczuwaniem (T/nT) oraz styl przeżywania napięć w relacjach — bez wspominania o skalach niepodanych. Podaj 3 konkretne, nietrywialne techniki regulacji i higieny regeneracji.'
+                    },
+                    {
+                        moduleId: 'm21_career_values_env',
+                        customTitle: 'Środowisko zawodowe, współpraca i ścieżki rozwoju',
+                        customInstruction: 'Omów główny motywator zawodowy, różnicę między kwalifikacjami a realną kompetencją na stanowisku, klimat pracy sprzyjający rozkwitowi vs wypalający, Twoją naturalną rolę w zespole (z 2 najlepszymi duetami komplementarnymi — używaj pełnych polskich nazw typów) oraz 6–8 dopasowanych współczesnych ról lub kierunków rozwoju. Jeśli podano Av/nAv, Is/nIs, T/nT, IP/nIP lub M/V, poświęć im osobny, wyraźny akapit pokazujący, jak konkretnie ukierunkowują one środowisko i rolę zawodową — bez wspominania o niepodanych skalach. Zakończ pułapką wyboru ścieżki i 3 pytaniami kontrolnymi.'
+                    },
+                    {
+                        moduleId: 'm28_relations_script',
+                        customTitle: 'Bliskie relacje, komunikacja i stawianie granic',
+                        customInstruction: 'Opisz, czego szukasz w bliskich więziach (partnerstwie, przyjaźni, rodzinie), jaki sygnał wysyłasz otoczeniu (czasem nieświadomie), jak reagujesz w sporze i przy proszeniu o pomoc oraz gdzie pojawia się Twoja główna trudność w stawianiu granic (np. uleganie vs zbyt ostra odmowa). Jeśli podano M/V, T/nT lub Av/nAv (lub inne istotne skale uzupełniające), poświęć im osobny, wyraźny akapit pokazujący na żywym przykładzie ich wpływ na bliskość, konflikt i asertywność — bez wspominania o niepodanych skalach. Zakończ gotowym skryptem trudnej rozmowy (2–4 naturalne zdania) oraz 2 krótkimi formułami spokojnej odmowy.'
+                    },
+                    { moduleId: 'm11_shadow_table_5' },
+                    { moduleId: 'm08_lever' },
+                    { moduleId: 'm14_plan_30_60_90' },
+                    {
+                        moduleId: 'm40_summary_letter',
+                        customTitle: 'Podsumowanie i nota metodologiczna',
+                        customInstruction: 'Napisz zwięzłe, mądre i ciepłe podsumowanie całego raportu (4–6 zdań bez patosu, banałów i bez podpisywania się w 1. osobie): przypomnij główny dar profilu oraz jedno zdanie zachęty do spokojnej pracy nad sobą. Odnieś się krótko do pytania/celu osoby, jeśli zostało podane na wejściu. Zakończ 2–3-zdaniową notą metodologiczną przypominającą, że charakterologia w nurcie Heymansa–Wiersmy–Le Senne’a opisuje naturalne „tworzywo” charakteru, a nie sztywne ograniczenia, inteligencję, diagnozę kliniczną ani wartość człowieka.'
+                    }
+                ]
+            },
+            {
+                id: 'tpl_advisor_adult',
+                name: 'Doradca — Raport ekspercki o kliencie (14 pkt)',
+                audience: 'Doradca zawodowy, psycholog, coach, mentor lub konsultant HR przygotowujący się do pracy indywidualnej 1:1 z osobą dorosłą',
+                rolePrompt: 'Jesteś superwizorem charakterologii stosowanej (szkoła Heymansa–Wiersmy–Le Senne’a, Gaston Berger, ks. Janusz Tarnowski, normy stenowe H. Jarosiewicza) przygotowującym ekspercki, warsztatowy egzemplarz opinii dla doradcy pracującego z dorosłym klientem. Piszesz w 3. osobie o kliencie/osobie badanej — precyzyjnie, diagnostycznie i praktycznie: operujesz kodem 000–333, stenami, asymetriami Δ i mechanizmami samoregulacji, formułujesz hipotezy do weryfikacji w wywiadzie, wskazujesz mechanizmy obronne, ryzyka wypalenia oraz konkretny warsztat prowadzenia rozmowy 1:1.',
+                styleMode: 'EKSPERCKI',
+                lengthMode: 'PEŁNY',
+                outputFormat: 'HTML',
+                perspective: 'Zawodowa / HR / Doradztwo',
+                addressForm: '3. os. „Uczeń / Klient”',
+                extraRules: 'To jest wewnętrzny, warsztatowy egzemplarz dla doradcy (nie dla klienta). Pisz konsekwentnie w 3. osobie („klient / osoba badana”), analitycznie, konkretnie i bez elementarzowych wstępów. W STYL: EKSPERCKI jawnie operuj kodem 000–333, stenami, dystansami ΔE/ΔA/ΔS oraz wychyleniami Δ od progu 51 dla podanych skal dodatkowych. Wyraźnie odróżniaj fakty psychometryczne od hipotez wymagających weryfikacji w wywiadzie 1:1.',
+                rules: { deepExamples: true, noLatex: true, noRepeat: true, recordedVoice: false, demystify: true },
+                modules: [
+                    {
+                        moduleId: 'm04_essence_portrait',
+                        customTitle: 'Synteza diagnostyczna profilu i hipotezy wyjściowe',
+                        customInstruction: 'Otwórz dokument zwięzłą syntezą ekspercką dla doradcy (3. osoba o kliencie): podaj typ kanoniczny, kod 000–333 + etykietę wyrazistości, główne asymetrie ΔE/ΔA/ΔS oraz dominujący biegun (bez elementarzowych wstępów i bez efektu „nagranego głosu”). Sformułuj 3–4 zwięzłe hipotezy robocze dotyczące funkcjonowania klienta do weryfikacji podczas wywiadu 1:1.'
+                    },
+                    {
+                        moduleId: 'm03_chart_scores',
+                        customTitle: 'Profil psychometryczny i wykres nasilenia wymiarów',
+                        customInstruction: 'Przedstaw czytelny, wizualny wykres słupkowy CSS dla wymiarów bazowych E · A · S/P (skala 10–90, zaznaczone progi 52, 59, 59 i strefy średnie stenów 5–6). Przy każdym wymiarze podaj wynik punktowy, Sten (1–10), dystans Δ od progu, cyfrę kodu (0–3) oraz krótką interpretację diagnostyczną nasilenia. Pod wykresem podaj zwięzły komentarz do wariantu systematycznego/proporcji A vs S (jeśli dotyczy).'
+                    },
+                    {
+                        moduleId: 'm06_boundaries',
+                        customTitle: 'Strefy graniczne, plastyczność i diagnoza różnicowa',
+                        customInstruction: 'W trybie eksperckim przeanalizuj każdy wymiar mieszczący się w strefie wartości średnich (steny 5–6, cyfra 1 lub 2): jawnie wskaż kierunek przesunięcia 2→1 (sten 6→5) lub 1→2 (sten 5→6), pełną nazwę i symbol powstającego typu sąsiedniego oraz warunki sytuacyjne uruchamiające przejście (stres, zmęczenie, mobilizacja, struktura). Wskaż, jak odróżnić profil bazowy od nabytej adaptacji zawodowej w wywiadzie. Dla profilu czystego (0 cyfr granicznych) NIE przypisuj nazw typów sąsiednich — oceń stabilność i ryzyko sztywności.'
+                    },
+                    {
+                        moduleId: 'm55_supplementary_dispositions',
+                        customTitle: 'Profil dyspozycji uzupełniających i pola świadomości klienta',
+                        customInstruction: 'WARUNEK AKTYWACJI (KRYTYCZNY): Generuj tę sekcję WYŁĄCZNIE wtedy, gdy w Danych Wejściowych podano co najmniej jedną z dyspozycji uzupełniających (M/V, Av/nAv, Is/nIs, T/nT, IP/nIP — lub dawne PI/nPI); jeśli nie podano żadnej, CAŁKOWICIE POMIŃ tę sekcję (bez pustej karty i bez wzmianki o braku danych) i zachowaj ciągłą numerację kolejnych sekcji. Gdy podano wybrane skale: (1) przy wynikach punktowych (10–90) narysuj wykres paskowy z progiem 51 i pasmem 47–54 (także dla L/nL, jeśli podano je punktowo; BEZ stenów 1–10 i z nazwą bieguna po właściwej stronie 51), a przy samych symbolach pomiń wykres i nie wymyślaj liczb. (2) Dla KAŻDEJ podanej skali z osobna utwórz osobny, rozbudowany podrozdział (<h3> w HTML / ### w Markdown — bez łączenia kilku skal w jeden akapit!). W 3. osobie o kliencie podaj: (a) interpretację wyniku, Δ i pasma natężenia, (b) hipotezę behawioralną do obserwacji w rozmowie 1:1 (konkretna sytuacja zawodowa lub relacyjna), (c) zasób i ryzyko przegięcia „w nadmiarze”. Zachowaj rygor: Av/nAv opisuj moralnie neutralnie, ściśle odróżnij T/nT od E oraz podkreśl przy nIP, że nigdy nie oznacza niższej inteligencji.'
+                    },
+                    {
+                        moduleId: 'm56_supplementary_interactions',
+                        customTitle: 'Modyfikacja typu bazowego — synergia i konflikty wewnętrzne skal',
+                        customInstruction: 'WARUNEK AKTYWACJI (KRYTYCZNY): Generuj tę sekcję WYŁĄCZNIE wtedy, gdy w Danych Wejściowych podano co najmniej jedną z dyspozycji uzupełniających (M/V, Av/nAv, Is/nIs, T/nT, IP/nIP — lub dawne PI/nPI); jeśli nie podano żadnej, CAŁKOWICIE POMIŃ tę sekcję (bez pustej karty i bez wzmianki o braku danych) i zachowaj ciągłą numerację kolejnych sekcji. Gdy podano wybrane skale, napisz ekspercką analizę (3. osoba) w 3 częściach: (1) różnicowanie wewnątrz typu — w jakich obszarach klient odbiega od modelowego typu E·A·S (które wektory się wzmacniają, a które znoszą), (2) analiza kluczowych splotów i potencjalnych konfliktów wewnętrznych między podanymi skalami a E, A, S (wg matrycy z Silnika, wyłącznie dla podanych skal, bez wspominania o niepodanych), (3) hipotezy do pracy integracyjnej w procesie doradczym.'
+                    },
+                    {
+                        moduleId: 'm05_interactions',
+                        customTitle: 'Mechanika interakcji wymiarów i samoregulacji',
+                        customInstruction: 'Przeprowadź techniczną analizę sprzężeń E×A (kanałowanie napędu), E×S (ekspresja vs kumulacja i czas wygasania) oraz A×S (ciągłość realizacji i zarządzanie energią), oceniając równowagę vs asymetrię profilu oraz różnicę między aktywnością rzeczywistą a pozorną. Jeśli podano L/nL lub dyspozycje uzupełniające, w osobnym akapicie opisz ich wpływ na architekturę samoregulacji klienta — bez wspominania o niepodanych skalach.'
+                    },
+                    {
+                        moduleId: 'm43_natural_talents',
+                        customTitle: 'Kapitał naturalny, styl poznawczy i pułapka decyzyjna klienta',
+                        customInstruction: 'W 3. osobie wskaż doradcy realne atuty i naturalny dryg klienta (poznawcze, organizacyjne, relacyjne — odróżniając talenty od cnót moralnych), scharakteryzuj styl przetwarzania informacji (konkret vs abstrakcja, detal vs całość, szybkość vs głębia śladu) oraz zdefiniuj główną pułapkę decyzyjną wraz z 1 twardą regułą zabezpieczającą do zaproponowania w kontrakcie. Jeśli podano L/nL, IP/nIP (bez mylenia nIP ze zdolnościami), Is/nIs, Av/nAv, T/nT lub M/V, omów ich wkład w osobnym akapicie — bez wspominania o skalach niepodanych.'
+                    },
+                    {
+                        moduleId: 'm45_character_traps',
+                        customTitle: 'Mechanizmy obronne, pułapki samoregulacji i reakcja na stres',
+                        customInstruction: 'W duchu współczesnego słownika samoregulacji (bez klinicznych etykiet i stygmatyzacji) nazwij 4–5 typowych mechanizmów obronnych, pułapek i źródeł sabotażu klienta w stresie, nudzie, porażce i ekspozycji na krytykę (wskaż różnicę między wczesnym sygnałem przeciążenia a rzeczywistym brakiem kompetencji lub złej woli). Jeśli podano dyspozycje uzupełniające, w osobnym akapicie wskaż ich specyficzne ryzyka „w nadmiarze” lub ślepe plamki — bez wspominania o niepodanych skalach.'
+                    },
+                    {
+                        moduleId: 'm11_shadow_table_5',
+                        customTitle: 'Matryca diagnostyczna cieni i interwencji (tabela 5×4)',
+                        customInstruction: 'Przygotuj operacyjną tabelę 5×4 dla doradcy (3. osoba o kliencie): | Naturalny zasób | Przegięcie / cień (mechanizm obronny) | Wczesny sygnał ostrzegawczy (co obserwować?) | Proponowana interwencja doradcza |. Każdy wiersz musi wynikać bezpośrednio z parametrów psychometrycznych profilu.'
+                    },
+                    {
+                        moduleId: 'm21_career_values_env',
+                        customTitle: 'Predyspozycje zawodowe, funkcjonowanie w zespole i ryzyko wypalenia',
+                        customInstruction: 'Oceń dopasowanie środowiskowe klienta: główny motywator zawodowy, różnicę między kwalifikacjami a kompetencją, naturalną rolę zespołową, stosunek do autorytetu, 2 najlepsze duety komplementarne (z symbolami i pełnymi polskimi nazwami typów), 6–8 adekwatnych ról/środowisk oraz czynniki najszybciej prowadzące do wypalenia lub odejścia (i wczesne sygnały z zachowania). Jeśli podano Av/nAv, Is/nIs, T/nT, IP/nIP lub M/V, poświęć im osobny akapit pokazujący wpływ na dobór roli i współpracę — bez wspominania o niepodanych skalach.'
+                    },
+                    {
+                        moduleId: 'm28_relations_script',
+                        customTitle: 'Funkcjonowanie interpersonalne, granice i dynamika konfliktu',
+                        customInstruction: 'Przeanalizuj w 3. osobie styl relacyjny klienta: potrzeby w więziach zawodowych i osobistych, nieświadomy sygnał wysyłany otoczeniu, styl stawiania granic (uleganie vs nadmierna presja) oraz przebieg eskalacji konfliktu (wybuch vs wycofanie / „zimna wojna”) wraz z procedurą deeskalacji. Jeśli podano M/V, T/nT lub Av/nAv (lub inne istotne skale uzupełniające), omów je w osobnym akapicie (T ≠ E) — bez wspominania o niepodanych skalach.'
+                    },
+                    {
+                        moduleId: 'm38_advisor_notes_limits',
+                        customTitle: 'Strategia prowadzenia sesji 1:1: co otwiera, a co blokuje klienta',
+                        customInstruction: 'Przygotuj praktyczną ściągawkę taktyczną dla doradcy prowadzącego rozmowę 1:1 z tym klientem: (1) „Co otwiera klienta i buduje przymierze” — 4 konkretne postawy, ton i format pracy (np. struktura vs swoboda, fakty vs metafora), (2) „Co go zamyka lub wywołuje opór” — 4 konkretne błędy doradcze (np. nacisk, publiczna ocena, ogólniki, nadmiar teorii lub brak konkretu), (3) jak udzielać trudnego feedbacku na temat cieni profilu, aby został przyjęty bez obronnego zamknięcia.'
+                    },
+                    {
+                        moduleId: 'm39_interview_questions',
+                        customTitle: 'Scenariusz wywiadu pogłębiającego i pytania coachingowe (z kluczem obserwacyjnym)',
+                        customInstruction: 'Sformułuj 6 precyzyjnych, otwartych pytań do wywiadu 1:1 (zwłaszcza pod strefy graniczne, główne napięcia, cel klienta oraz najsilniejsze wychylenia podanych dyspozycji uzupełniających — bez pytań o niepodane skale). Pod każdym pytaniem dodaj 1-zdaniowy klucz obserwacyjny dla doradcy: po czym poznać odpowiedź adaptacyjną, a co sygnalizuje mechanizm obronny lub cień profilu.'
+                    },
+                    {
+                        moduleId: 'm08_lever',
+                        customTitle: 'Naczelna dźwignia interwencji rozwojowej (wg Tarnowskiego)',
+                        customInstruction: 'Wskaż naczelną dźwignię rozwojową wg ks. Janusza Tarnowskiego jako oś całego procesu doradczego. Wyjaśnij, dlaczego konfrontacyjna praca „na siłę” z odwrotnym biegunem klienta wywoła opór lub krótkotrwałą adaptację oraz w jaki sposób wykorzystać naturalną siłę profilu (i ew. najsilniejsze podane dyspozycje uzupełniające — bez wspominania niepodanych) jako bezpieczny punkt oparcia.'
+                    },
+                    {
+                        moduleId: 'm14_plan_30_60_90',
+                        customTitle: 'Architektura kontraktu rozwojowego 30–60–90 dni i wskaźniki postępu',
+                        customInstruction: 'Zaprojektuj dla doradcy propozycję struktury kontraktu rozwojowego na 3 etapy: Dni 1–30 (fundament na dźwigni), Dni 31–60 (korekta głównego cienia), Dni 61–90 (transfer na realne wyzwanie klienta) — z konkretnym wyzwalaczem, mierzalnym wskaźnikiem postępu, planem awaryjnym przy spadku zapału oraz sygnałem do modyfikacji celu na sesji kontrolnej. Jeśli podano dyspozycje uzupełniające, wskaż w osobnym podpunkcie, jak uwzględnić je w jednym z etapów kontraktu — bez wspominania o niepodanych skalach.'
+                    },
+                    {
+                        moduleId: 'm41_data_hygiene_note',
+                        customTitle: 'Uzgodnienie wsadu, odniesienie do celu klienta i granice interpretacji',
+                        customInstruction: 'Jeśli w Danych Wejściowych dostarczono zewnętrzny tekst lub notatki, wypisz w 3–4 punktach, co zostało uzgodnione z wynikami liczbowymi, a jakie rozbieżności lub archaizmy odrzucono (inaczej ogranicz ten punkt do 1 zdania potwierdzającego czystą analizę z liczb). Krótko odnieś rekomendacje do pytania/celu klienta (jeśli podano). Zakończ rzeczową notą o granicach interpretacji (narzędzie opisuje styl charakteru — tworzywo do rozwoju, nie mierzy inteligencji, kompetencji merytorycznych ani nie stanowi diagnozy klinicznej).'
+                    }
+                ]
+            },
             {
                 id: 'tpl_youth',
                 name: 'Uczeń / Nastolatek (10 pkt)',
@@ -1898,7 +2067,7 @@ Jeśli wybrano FORMAT: MARKDOWN, zwróć czysty Markdown (bez tagów HTML i bez 
         // =================================================================
         // 4. STAN APLIKACJI, PERSYSTENCJA I MIGRACJE (localStorage)
         // =================================================================
-        const CURRENT_ENGINE_VERSION = 30;
+        const CURRENT_ENGINE_VERSION = 31;
 
         function createFactoryState() {
             return {
@@ -1916,7 +2085,7 @@ Jeśli wybrano FORMAT: MARKDOWN, zwróć czysty Markdown (bez tagów HTML i bez 
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.templates) && Array.isArray(parsed.modules) && Array.isArray(parsed.fixedBlocks)) {
-                        // Jednorazowa synchronizacja zapisów starszych niż obecny punkt wyjścia (v30)
+                        // Jednorazowa synchronizacja zapisów starszych niż obecny punkt wyjścia (v31)
                         if (!parsed.engineVersion || parsed.engineVersion < CURRENT_ENGINE_VERSION) {
                             const validLengthModes = new Set(['STUDIUM', 'MONOGRAFIA_PLUS', 'MONOGRAFIA', 'PEŁNY', 'ŚREDNI', 'SKRÓCONY']);
 
@@ -1936,7 +2105,7 @@ Jeśli wybrano FORMAT: MARKDOWN, zwróć czysty Markdown (bez tagów HTML i bez 
                                 ...customModules
                             ];
 
-                            // 3. 7 wbudowanych wzorców (z zachowaniem wybranego lengthMode) + wszystkie własne wzorce
+                            // 3. 9 wbudowanych wzorców (z zachowaniem wybranego lengthMode) + wszystkie własne wzorce
                             const defaultTplIds = new Set(DEFAULT_TEMPLATES.map(t => t.id));
                             const builtInTemplates = DEFAULT_TEMPLATES.map(defT => {
                                 const prev = parsed.templates.find(t => t && t.id === defT.id);
@@ -1949,6 +2118,9 @@ Jeśli wybrano FORMAT: MARKDOWN, zwróć czysty Markdown (bez tagów HTML i bez 
                             const customTemplates = parsed.templates.filter(t => t && t.id && !defaultTplIds.has(t.id));
                             parsed.templates = [...builtInTemplates, ...customTemplates];
 
+                            if (parsed.activeTemplateId === 'tpl_youth') {
+                                parsed.activeTemplateId = DEFAULT_TEMPLATES[0].id;
+                            }
                             if (!parsed.activeTemplateId || !parsed.templates.some(t => t.id === parsed.activeTemplateId)) {
                                 parsed.activeTemplateId = parsed.templates[0]?.id || DEFAULT_TEMPLATES[0].id;
                             }
@@ -3064,9 +3236,57 @@ ZWRÓĆ **WYŁĄCZNIE** sekcje \`## ${startNum}.\` do \`## ${endNum}.\` w pełne
             document.getElementById('fixedBlockCharCount').textContent = `${cur.content.length} znaków`;
         }
 
+        function buildTesterPromptOptions({ forPreview = false } = {}) {
+            const sliderE = document.getElementById('sliderE');
+            const math = sliderE ? getTesterMath() : null;
+            const subjectName = (document.getElementById('testSubjectName')?.value || '').trim();
+            const ageStage = (document.getElementById('testAgeStage')?.value || '').trim() || 'nie podano';
+            const gender = document.getElementById('testGender')?.value || 'neutralna (bez ukośników)';
+            const reportDate = (document.getElementById('testReportDate')?.value || '').trim();
+            const contextGoal = (document.getElementById('testContextInput')?.value || '').trim();
+            const extInput = (document.getElementById('testExternalInput')?.value || '').trim();
+            const useSmartEnc = Boolean(document.getElementById('toggleSmartEncyclopedia')?.checked);
+            const allowEmoji = Boolean(document.getElementById('toggleTestEmoji')?.checked);
+
+            const userInputLines = [];
+            if (math) userInputLines.push(`- Wyniki testu: ${math.rawString}`);
+            if (subjectName) userInputLines.push(`- Imię: ${subjectName}`);
+            userInputLines.push(`- Wiek / etap: ${ageStage}`);
+            userInputLines.push(`- Forma gramatyczna płci: ${gender}`);
+            if (reportDate) userInputLines.push(`- Data opracowania: ${reportDate}`);
+            if (math && math.poleL) {
+                userInputLines.push(`- Pole świadomości (L/nL, próg 51): ${math.poleL.token} (${math.poleL.poleLabel}, ${math.poleL.intensity}, Δ=${math.poleL.deltaFormatted})`);
+            }
+            if (math && math.hasSupplementary) {
+                const suppSummary = math.supplementary
+                    .map(s => `${s.name}: ${s.token} (${s.poleLabel}, nasilenie ${s.intensity}, Δ=${s.deltaFormatted})`)
+                    .join('; ');
+                userInputLines.push(`- Dyspozycje uzupełniające (skala 10–90, próg 51, BEZ stenów): ${suppSummary}`);
+            }
+            if (contextGoal) userInputLines.push(`- Pytanie / cel osoby: ${contextGoal}`);
+            if (extInput) userInputLines.push(`- Zewnętrzny wsad do higieny i uzgodnienia:\n${extInput}`);
+
+            const extHasSupplementary = Boolean(extInput) && /\b(?:n?Av\d{0,2}|n?Is\d{0,2}|n?IP\d{0,2}|n?PI\d{0,2}|nT\d{0,2}|T\d{2}|[MV]\d{2}|M\/V|T\/nT|Mars|Wenus|Zachłanność|Upodobania zmysłowe|Tkliwość|Pasja intelektualna)\b/i.test(extInput);
+            const hasSupplementaryData = Boolean((math && math.hasSupplementary) || extHasSupplementary);
+
+            return {
+                math,
+                smartEncyclopediaMath: (!forPreview && useSmartEnc && math) ? math : null,
+                emojiMode: allowEmoji ? 'ON' : 'OFF',
+                hasSupplementaryData,
+                userInputData: userInputLines.join('\n')
+            };
+        }
+
+        function getComposedPreviewPrompt() {
+            const useTesterData = Boolean(document.getElementById('togglePreviewUseTesterData')?.checked);
+            if (!useTesterData) return composePrompt();
+            return composePrompt(buildTesterPromptOptions({ forPreview: true }));
+        }
+
         function renderPromptPreview() {
             const tpl = getActiveTemplate();
-            const fullPrompt = composePrompt();
+            const fullPrompt = getComposedPreviewPrompt();
             document.getElementById('previewHeaderTitle').textContent = `Złożony Prompt — ${tpl ? tpl.name : ''}`;
             document.getElementById('promptPreviewBox').textContent = fullPrompt;
             const words = fullPrompt.trim() ? fullPrompt.trim().split(/\s+/).length : 0;
@@ -3469,6 +3689,7 @@ ZWRÓĆ **WYŁĄCZNIE** sekcje \`## ${startNum}.\` do \`## ${endNum}.\` w pełne
                     }</div>
                 </div>
             `;
+            if (activeTab === 'preview') renderPromptPreview();
         }
 
         function setResultViewMode(mode) {
@@ -3810,37 +4031,11 @@ ZWRÓĆ **WYŁĄCZNIE** sekcje \`## ${startNum}.\` do \`## ${endNum}.\` w pełne
                 return;
             }
 
-            const math = getTesterMath();
-            const ageStage = document.getElementById('testAgeStage').value.trim() || 'nie podano';
-            const gender = document.getElementById('testGender').value;
-            const contextGoal = document.getElementById('testContextInput').value.trim();
-            const extInput = document.getElementById('testExternalInput').value.trim();
-            const useSmartEnc = document.getElementById('toggleSmartEncyclopedia').checked;
-            const allowEmoji = document.getElementById('toggleTestEmoji').checked;
-
-            const userInputLines = [
-                `- Wyniki testu: ${math.rawString}`,
-                `- Wiek / etap: ${ageStage}`,
-                `- Forma gramatyczna płci: ${gender}`
-            ];
-            if (math.poleL) {
-                userInputLines.push(`- Pole świadomości (L/nL, próg 51): ${math.poleL.token} (${math.poleL.poleLabel}, ${math.poleL.intensity}, Δ=${math.poleL.deltaFormatted})`);
-            }
-            if (math.hasSupplementary) {
-                const suppSummary = math.supplementary
-                    .map(s => `${s.name}: ${s.token} (${s.poleLabel}, nasilenie ${s.intensity}, Δ=${s.deltaFormatted})`)
-                    .join('; ');
-                userInputLines.push(`- Dyspozycje uzupełniające (skala 10–90, próg 51, BEZ stenów): ${suppSummary}`);
-            }
-            if (contextGoal) userInputLines.push(`- Pytanie / cel osoby: ${contextGoal}`);
-            if (extInput) userInputLines.push(`- Zewnętrzny wsad do higieny i uzgodnienia:\n${extInput}`);
-
-            const extHasSupplementary = Boolean(extInput) && /\b(?:n?Av\d{0,2}|n?Is\d{0,2}|n?IP\d{0,2}|n?PI\d{0,2}|nT\d{0,2}|T\d{2}|[MV]\d{2}|M\/V|T\/nT|Mars|Wenus|Zachłanność|Upodobania zmysłowe|Tkliwość|Pasja intelektualna)\b/i.test(extInput);
-            const hasSupplementaryData = math.hasSupplementary || extHasSupplementary;
+            const promptOpts = buildTesterPromptOptions({ forPreview: false });
+            const { smartEncyclopediaMath, emojiMode, hasSupplementaryData, userInputData: userInputDataStr } = promptOpts;
             const activeModules = getActiveModulesForPrompt(tpl, hasSupplementaryData);
             const useTwoStages = shouldUseTwoStageGeneration(tpl.lengthMode, cfg.multiPassMode, activeModules.length);
             const prevOutputSnapshot = (isDeepen && lastLLMOutput) ? lastLLMOutput : '';
-            const userInputDataStr = userInputLines.join('\n');
             const suppDeepenNote = hasSupplementaryData
                 ? ' Szczególnie pogłęb analizę i wpływ podanych dyspozycji uzupełniających (osobne, wyczerpujące podrozdziały <h3>/### dla każdej podanej skali, głębokie sploty i napięcia w sekcji synergii oraz osobne akapity w sekcjach tematycznych).'
                 : '';
@@ -3890,8 +4085,8 @@ ZWRÓĆ **WYŁĄCZNIE** sekcje \`## ${startNum}.\` do \`## ${endNum}.\` w pełne
             try {
                 if (!useTwoStages) {
                     let finalPrompt = composePrompt({
-                        smartEncyclopediaMath: useSmartEnc ? math : null,
-                        emojiMode: allowEmoji ? 'ON' : 'OFF',
+                        smartEncyclopediaMath,
+                        emojiMode,
                         hasSupplementaryData,
                         userInputData: userInputDataStr
                     });
@@ -3969,8 +4164,8 @@ ZWRÓĆ **WYŁĄCZNIE** sekcje \`## ${startNum}.\` do \`## ${endNum}.\` w pełne
                     // ETAP 1/2
                     currentStage = 1;
                     let promptStage1 = composePrompt({
-                        smartEncyclopediaMath: useSmartEnc ? math : null,
-                        emojiMode: allowEmoji ? 'ON' : 'OFF',
+                        smartEncyclopediaMath,
+                        emojiMode,
                         hasSupplementaryData,
                         userInputData: userInputDataStr,
                         stageInfo: { stage: 1, totalStages: 2, splitIdx }
@@ -4038,8 +4233,8 @@ ZWRÓĆ **WYŁĄCZNIE** sekcje \`## ${startNum}.\` do \`## ${endNum}.\` w pełne
                     }
 
                     let promptStage2 = composePrompt({
-                        smartEncyclopediaMath: useSmartEnc ? math : null,
-                        emojiMode: allowEmoji ? 'ON' : 'OFF',
+                        smartEncyclopediaMath,
+                        emojiMode,
                         hasSupplementaryData,
                         userInputData: userInputDataStr,
                         stageInfo: {
@@ -4412,12 +4607,12 @@ ZWRÓĆ **WYŁĄCZNIE** sekcje \`## ${startNum}.\` do \`## ${endNum}.\` w pełne
 
             // Podgląd prompta (kopiuj / pobierz)
             document.getElementById('btnCopyPrompt').addEventListener('click', () => {
-                copyTextToClipboard(composePrompt(), 'Skopiowano pełny prompt!');
+                copyTextToClipboard(getComposedPreviewPrompt(), 'Skopiowano pełny prompt!');
             });
             document.getElementById('btnDownloadPrompt').addEventListener('click', () => {
                 const tpl = getActiveTemplate();
                 const safeName = (tpl?.name || 'prompt').toLowerCase().replace(/[^a-z0-9]+/gi, '_');
-                downloadFile(composePrompt(), `prompt_${safeName}.md`, 'text/markdown;charset=utf-8');
+                downloadFile(getComposedPreviewPrompt(), `prompt_${safeName}.md`, 'text/markdown;charset=utf-8');
             });
 
             // Modal JSON / Reset
@@ -4559,6 +4754,15 @@ ZWRÓĆ **WYŁĄCZNIE** sekcje \`## ${startNum}.\` do \`## ${endNum}.\` w pełne
                 updateTesterStrategyControls();
             });
             document.getElementById('testExternalInput')?.addEventListener('input', updateTesterStrategyControls);
+            document.getElementById('togglePreviewUseTesterData')?.addEventListener('change', renderPromptPreview);
+            ['testSubjectName', 'testAgeStage', 'testReportDate', 'testContextInput', 'testExternalInput'].forEach(id => {
+                document.getElementById(id)?.addEventListener('input', () => {
+                    if (activeTab === 'preview') renderPromptPreview();
+                });
+            });
+            document.getElementById('testGender')?.addEventListener('change', () => {
+                if (activeTab === 'preview') renderPromptPreview();
+            });
 
             ['sliderE', 'sliderA', 'sliderS', 'sliderL', 'sliderM', 'sliderAv', 'sliderIs', 'sliderT', 'sliderIP'].forEach(id => {
                 const el = document.getElementById(id);
@@ -4576,6 +4780,7 @@ ZWRÓĆ **WYŁĄCZNIE** sekcje \`## ${startNum}.\` do \`## ${endNum}.\` w pełne
                 document.getElementById('emojiModeHint').textContent = e.target.checked
                     ? 'Włączone — dyskretne emoji w nagłówkach sekcji/kart'
                     : 'Wyłączone — czysty, redakcyjny styl bez emoji';
+                if (activeTab === 'preview') renderPromptPreview();
             });
             document.querySelectorAll('.preset-btn').forEach(btn => {
                 btn.addEventListener('click', () => {

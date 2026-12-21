@@ -30,7 +30,18 @@ Obsługiwane wymiary:
 - **56 klocków treści w 7 kategoriach**, w tym **2 warunkowe sekcje dyspozycji uzupełniających** (automatycznie pomijane w trybie 30 pytań, gdy brak danych o 5 skalach):
   - `m55_supplementary_dispositions` — wykres paskowy z progiem `51` oraz osobny podrozdział (`<h3>` / `###`) z mikro-sceną, darem i ceną dla każdej podanej skali
   - `m56_supplementary_interactions` — synergia, modyfikacja typu `E·A·S` i wewnętrzne napięcia między podanymi skalami
-- **7 wbudowanych wzorców raportów** (Uczeń / Nastolatek, Student / Młody Dorosły, Katecheta, Opinia katechetyczna dla ucznia, Wychowawca, Rodzic nastolatka, Dorosły / Kariera i Lider) z możliwością tworzenia własnych wzorców i eksportu/importu JSON.
+- **9 wbudowanych wzorców raportów**:
+  1. **Dorosły — Raport indywidualny (16 pkt)** *(domyślny wzorzec startowy)*
+  2. **Doradca — Raport ekspercki o kliencie (14 pkt)** *(uzupełniający egzemplarz warsztatowy dla doradcy)*
+  3. Uczeń / Nastolatek
+  4. Student / Młody Dorosły
+  5. Katecheta
+  6. Opinia katechetyczna — dla ucznia
+  7. Wychowawca
+  8. Rodzic nastolatka
+  9. Dorosły / Kariera i Lider
+
+  Wszystkie wzorce można dowolnie edytować, tworzyć własne oraz eksportować/importować w JSON.
 
 ## Poziomy długości i generowanie przez OpenRouter API
 
@@ -51,6 +62,7 @@ Tester wspiera ponadto:
 - pobieranie katalogu modeli z OpenRouter (z filtrem `:free`),
 - weryfikację klucza i limitów, wybór temperatury, limitu tokenów (`Auto`, `4 096`–`65 536`), strumieniowanie SSE i przerywanie (`AbortError` z zachowaniem dotychczasowego tekstu),
 - presety wymiarów dodatkowych (`Brak (30 pyt.)`, `50 pyt. (L + M/V)`, `5 uzupełniających`, `Pełne 90 pyt.`) oraz 6 niezależnych suwaków progu `51`,
+- automatyczne podstawianie danych badanego z Testera (w tym opcjonalnych pól **Imię / inicjały** i **Data opracowania**) do zakładki **Podgląd Prompta** (z możliwością wyłączenia przełącznikiem *„Podstaw dane badanego z Testera”*),
 - podgląd na żywo, widok kodu źródłowego, kopiowanie, pobieranie `.html` / `.md` oraz przycisk **Pogłęb opinię**.
 
 ## Uruchomienie
@@ -62,4 +74,4 @@ Tester wspiera ponadto:
 
 - Aplikacja działa wyłącznie po stronie przeglądarki użytkownika.
 - Klucz **OpenRouter API** wpisuje się w panelu Testera; jest on opcjonalnie zapisywany lokalnie w `localStorage` przeglądarki (pod osobnym kluczem), **nigdy nie trafia do repozytorium, stanu aplikacji ani eksportu konfiguracji JSON**.
-- Konfiguracja wzorców, klocków i silnika jest zapisywana lokalnie w przeglądarce z automatyczną migracją wersji (`engineVersion: 30`).
+- Konfiguracja wzorców, klocków i silnika jest zapisywana lokalnie w przeglądarce z automatyczną migracją wersji (`engineVersion: 31`).
